@@ -6,6 +6,7 @@ import { useState, useRef, useCallback } from 'react';
 import ReactFlow, { Controls, Background, MiniMap } from 'reactflow';
 import { useStore } from './store';
 import { shallow } from 'zustand/shallow';
+import { ContextMenu } from './ContextMenu';
 import { InputNode } from './nodes/inputNode';
 import { LLMNode } from './nodes/llmNode';
 import { OutputNode } from './nodes/outputNode';
@@ -41,11 +42,14 @@ const selector = (state) => ({
   onEdgesChange: state.onEdgesChange,
   onConnect: state.onConnect,
   setSelectedNodeId: state.setSelectedNodeId,
+  deleteNode: state.deleteNode,
+  duplicateNode: state.duplicateNode,
 });
 
 export const PipelineUI = () => {
     const reactFlowWrapper = useRef(null);
     const [reactFlowInstance, setReactFlowInstance] = useState(null);
+    const [contextMenu, setContextMenu] = useState(null);
     const {
       nodes,
       edges,
@@ -54,7 +58,9 @@ export const PipelineUI = () => {
       onNodesChange,
       onEdgesChange,
       onConnect,
-      setSelectedNodeId
+      setSelectedNodeId,
+      deleteNode,
+      duplicateNode
     } = useStore(selector, shallow);
 
     const onSelectionChange = useCallback(({ nodes: selectedNodes }) => {
@@ -64,6 +70,27 @@ export const PipelineUI = () => {
         setSelectedNodeId(null);
       }
     }, [setSelectedNodeId]);
+
+    const onNodeContextMenu = useCallback((event, node) => {
+      event.preventDefault();
+      setContextMenu({
+        id: node.id,
+        type: node.type,
+        top: event.clientY,
+        left: event.clientX,
+      });
+    }, []);
+
+    const onPaneClick = useCallback(() => {
+      setContextMenu(null);
+    }, []);
+
+    const handleCopyNode = useCallback(() => {
+      const node = nodes.find((n) => n.id === contextMenu?.id);
+      if (node) {
+        navigator.clipboard.writeText(JSON.stringify(node));
+      }
+    }, [nodes, contextMenu?.id]);
 
     const getInitNodeData = (nodeID, type) => {
       let nodeData = { id: nodeID, nodeType: `${type}` };
@@ -121,6 +148,8 @@ export const PipelineUI = () => {
                 onDragOver={onDragOver}
                 onInit={setReactFlowInstance}
                 onSelectionChange={onSelectionChange}
+                onNodeContextMenu={onNodeContextMenu}
+                onPaneClick={onPaneClick}
                 nodeTypes={nodeTypes}
                 proOptions={proOptions}
                 snapGrid={[gridSize, gridSize]}
@@ -130,6 +159,19 @@ export const PipelineUI = () => {
                 <Controls />
                 <MiniMap />
             </ReactFlow>
+            
+            {contextMenu && (
+              <ContextMenu
+                id={contextMenu.id}
+                top={contextMenu.top}
+                left={contextMenu.left}
+                nodeType={contextMenu.type}
+                onClose={() => setContextMenu(null)}
+                onDelete={() => deleteNode(contextMenu.id)}
+                onDuplicate={() => duplicateNode(contextMenu.id)}
+                onCopy={handleCopyNode}
+              />
+            )}
         </div>
         </>
     )

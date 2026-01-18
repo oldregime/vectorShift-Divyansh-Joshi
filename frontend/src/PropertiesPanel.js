@@ -7,10 +7,12 @@ import { shallow } from 'zustand/shallow';
 const selector = (state) => ({
   nodes: state.nodes,
   updateNodeField: state.updateNodeField,
+  deleteNode: state.deleteNode,
+  duplicateNode: state.duplicateNode,
 });
 
 export const PropertiesPanel = ({ selectedNodeId }) => {
-  const { nodes, updateNodeField } = useStore(selector, shallow);
+  const { nodes, updateNodeField, deleteNode, duplicateNode } = useStore(selector, shallow);
 
   const selectedNode = nodes.find((n) => n.id === selectedNodeId);
 
@@ -124,6 +126,23 @@ export const PropertiesPanel = ({ selectedNodeId }) => {
       <div className="vs-properties__section">
         <h4 className="vs-properties__subtitle">Fields</h4>
         {renderFields()}
+      </div>
+
+      <div className="vs-properties__section vs-properties__actions">
+        <button
+          className="vs-button vs-button--secondary"
+          onClick={() => duplicateNode(id)}
+          title="Duplicate node"
+        >
+          📋 Duplicate
+        </button>
+        <button
+          className="vs-button vs-button--danger"
+          onClick={() => deleteNode(id)}
+          title="Delete node"
+        >
+          🗑️ Delete
+        </button>
       </div>
     </div>
   );

@@ -54,4 +54,30 @@ export const useStore = create((set, get) => ({
         }),
       });
     },
+    deleteNode: (nodeId) => {
+      set({
+        nodes: get().nodes.filter((node) => node.id !== nodeId),
+        edges: get().edges.filter((edge) => edge.source !== nodeId && edge.target !== nodeId),
+        selectedNodeId: get().selectedNodeId === nodeId ? null : get().selectedNodeId,
+      });
+    },
+    duplicateNode: (nodeId) => {
+      const node = get().nodes.find((n) => n.id === nodeId);
+      if (!node) return null;
+      
+      const newId = get().getNodeID(node.type);
+      const newNode = {
+        ...node,
+        id: newId,
+        position: {
+          x: node.position.x + 50,
+          y: node.position.y + 50,
+        },
+        data: { ...node.data, id: newId },
+        selected: false,
+      };
+      
+      set({ nodes: [...get().nodes, newNode] });
+      return newId;
+    },
   }));
