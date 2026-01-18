@@ -70,6 +70,12 @@ npm start
 
 Frontend runs on `http://localhost:3000`.
 
+If port 3000 is busy, CRA may start on 3001 — submit still works.
+
+## Submit troubleshooting
+The frontend uses a relative request (`/pipelines/parse`) and a CRA `proxy` to reach the backend by default.
+If you’re not using the dev server proxy, set `REACT_APP_API_BASE_URL` (example: `http://127.0.0.1:8000`).
+
 ## Notes
 - DAG check uses a standard topological-sort style approach.
 - CORS is enabled for the React dev server (localhost:3000).

@@ -8,10 +8,13 @@ export const SubmitButton = () => {
     const edges = useStore((s) => s.edges);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const apiBaseUrl = process.env.REACT_APP_API_BASE_URL || '';
+    const parseUrl = apiBaseUrl ? `${apiBaseUrl}/pipelines/parse` : '/pipelines/parse';
+
     const onSubmit = async () => {
         try {
             setIsSubmitting(true);
-            const res = await fetch('http://localhost:8000/pipelines/parse', {
+            const res = await fetch(parseUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -34,7 +37,8 @@ export const SubmitButton = () => {
         } catch (err) {
             window.alert(
                 `Could not parse pipeline.\n\n${err?.message || 'Unknown error'}\n\n` +
-                    `Tip: make sure the backend is running on http://localhost:8000`
+                    `Tip: make sure the backend is running on http://127.0.0.1:8000 (or set REACT_APP_API_BASE_URL).\n` +
+                    `Request URL: ${parseUrl}`
             );
         } finally {
             setIsSubmitting(false);
