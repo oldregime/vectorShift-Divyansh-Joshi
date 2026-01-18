@@ -1,81 +1,144 @@
 # VectorShift – Frontend Technical Assessment
 
-This repo is my submission for the VectorShift frontend technical assessment (applied via Y Combinator).
+**Submitted by:** Divyansh Joshi  
+**Applied via:** Y Combinator
 
-## What I built
+---
 
-### 1) Node abstraction
-I added a shared node wrapper so new nodes can be created mostly by describing:
-- the title/subtitle
-- a list of handles (inputs/outputs)
-- the body content
+## What I Built
 
-The shared wrapper lives in [frontend/src/nodes/BaseNode.js](frontend/src/nodes/BaseNode.js).
+A visual pipeline builder using **React + React Flow** (frontend) and **FastAPI** (backend).
 
-To demonstrate it, I added 5 extra nodes:
-- Combine
-- Condition
-- HTTP
-- JSON Parse
-- Memory
+### 1) Node Abstraction
+Created a shared `BaseNode` component ([frontend/src/nodes/BaseNode.js](frontend/src/nodes/BaseNode.js)) that standardizes node layout, handles, and styling. Adding a new node type requires only:
+- Title/subtitle
+- Handle definitions (inputs/outputs)
+- Body content
+
+**5 additional demo nodes** to prove extensibility: Combine, Condition, HTTP, JSON Parse, Memory.
 
 ### 2) Styling
-I built a light + dark theme (toggle in the top-right) and kept the color accents in the same purple/cyan family as VectorShift.
+- **Theme toggle** (light/dark) with localStorage persistence
+- Colors inspired by [vectorshift.ai](https://vectorshift.ai)
+- Layout feel referenced from [docs.vectorshift.ai](https://docs.vectorshift.ai/introduction)
+- Docs-style sidebar navigation
+- **Properties panel** (right side) for selected node editing
+- **Status strip** showing live node/edge count + DAG status
 
-I pulled the general color direction from the public vectorshift.ai site and used https://docs.vectorshift.ai/introduction as a reference point for the layout feel (docs-style sidebar + clean surfaces), then tweaked values so the graph canvas and nodes stay readable.
-
-### 3) Text node logic
-The Text node now:
-- auto-resizes as you type (so longer text stays visible)
-- detects variables in the form `{{ someVar }}`
-- creates a left-side input handle for each unique variable
+### 3) Text Node Logic
+The Text node features:
+- **Auto-resize**: Textarea grows as you type (height and width)
+- **Dynamic handles**: Parses `{{variableName}}` and creates input handles
 
 Example:
-
 ```
-Hello {{name}}
-Your role is {{role}}
+Hello {{name}}!
+Your role is {{role}}.
 ```
+Creates two input handles: `name` and `role`.
 
-…will create two input handles (`name`, `role`) on the left.
+### 4) Backend Integration
+- **Frontend**: Submit button POSTs `{nodes, edges}` to `/pipelines/parse`
+- **Backend**: Returns `{num_nodes, num_edges, is_dag}`
+- **DAG check**: Uses Kahn's topological sort algorithm
+- Success shows an alert; errors display a toast notification
 
-### 4) Backend integration
-Clicking “Submit pipeline” posts the current `nodes` and `edges` to the backend.
-The backend responds with:
+---
 
-```
-{ "num_nodes": int, "num_edges": int, "is_dag": bool }
-```
+## How to Run
 
-The frontend shows an alert with those values.
-
-## How to run
+### Prerequisites
+- Python 3.8+
+- Node.js 16+
 
 ### Backend (FastAPI)
-From `backend/`:
-
 ```bash
-uvicorn main:app --reload
+cd backend
+pip install fastapi uvicorn
+py -m uvicorn main:app --port 8000 --reload
 ```
-
-Backend runs on `http://localhost:8000`.
+Backend runs on `http://127.0.0.1:8000`
 
 ### Frontend (React)
-From `frontend/`:
-
 ```bash
-npm i
+cd frontend
+npm install
 npm start
 ```
+Frontend runs on `http://localhost:3000` (or 3001 if 3000 is busy).
 
-Frontend runs on `http://localhost:3000`.
+---
 
-If port 3000 is busy, CRA may start on 3001 — submit still works.
+## Demo Pipelines to Try
 
-## Submit troubleshooting
-The frontend uses a relative request (`/pipelines/parse`) and a CRA `proxy` to reach the backend by default.
-If you’re not using the dev server proxy, set `REACT_APP_API_BASE_URL` (example: `http://127.0.0.1:8000`).
+### 1. Simple DAG (✓ valid)
+- Drag: Input → Text → LLM → Output
+- Connect them in sequence
+- Submit → DAG: Yes
 
-## Notes
-- DAG check uses a standard topological-sort style approach.
-- CORS is enabled for the React dev server (localhost:3000).
+### 2. Cycle (✗ invalid)
+- Create a loop between two nodes
+- Submit → DAG: No
+
+### 3. Text Variables
+- Add a Text node
+- Type: `Dear {{customer}}, order {{orderId}} ships on {{date}}.`
+- Three handles appear: `customer`, `orderId`, `date`
+
+---
+
+## Design Notes
+
+### Architecture Decisions
+1. **BaseNode abstraction**: Reduces code duplication. Each node is declarative config + body.
+2. **Zustand store**: Single source of truth for nodes/edges/selection.
+3. **DAG detection**: Kahn's algorithm (indegree + queue) — O(V+E) complexity.
+4. **CSS variables for theming**: Clean light/dark toggle without runtime overhead.
+
+---
+
+## Features Summary
+
+| Feature | Status |
+|---------|--------|
+| Node abstraction (BaseNode) | ✅ |
+| 5+ new node types | ✅ |
+| Text node auto-resize | ✅ |
+| Text node variable handles | ✅ |
+| Light/dark theme | ✅ |
+| Theme persistence | ✅ |
+| Properties panel | ✅ |
+| Status strip (live stats) | ✅ |
+| Toast error notifications | ✅ |
+| Backend DAG validation | ✅ |
+| CORS configured | ✅ |
+| Env-based API URL | ✅ |
+
+---
+
+## Known Limitations
+
+1. **No persistent storage**: Pipelines reset on page refresh
+2. **No undo/redo**: Would require command pattern
+3. **No keyboard shortcuts**: Delete works, no copy/paste
+
+---
+
+## Configuration
+
+### Environment Variables (Frontend)
+```env
+REACT_APP_API_BASE_URL=http://127.0.0.1:8000
+```
+Defaults to `http://127.0.0.1:8000` if not set.
+
+### CORS (Backend)
+Allows requests from localhost:3000, localhost:3001, and 127.0.0.1 variants.
+
+---
+
+## Acknowledgments
+
+- Color palette inspired by [vectorshift.ai](https://vectorshift.ai)
+- Layout reference: [docs.vectorshift.ai](https://docs.vectorshift.ai/introduction)
+- Built with React Flow, Zustand, and FastAPI
