@@ -8,8 +8,8 @@ export const SubmitButton = () => {
     const edges = useStore((s) => s.edges);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const apiBaseUrl = process.env.REACT_APP_API_BASE_URL || '';
-    const parseUrl = apiBaseUrl ? `${apiBaseUrl}/pipelines/parse` : '/pipelines/parse';
+    const apiBaseUrl = process.env.REACT_APP_API_BASE_URL || 'http://127.0.0.1:8000';
+    const parseUrl = `${apiBaseUrl}/pipelines/parse`;
 
     const onSubmit = async () => {
         try {
@@ -21,6 +21,17 @@ export const SubmitButton = () => {
                 },
                 body: JSON.stringify({ nodes, edges }),
             });
+
+            const contentType = res.headers.get('content-type') || '';
+
+            if (contentType.includes('text/html')) {
+                const text = await res.text();
+                throw new Error(
+                    `Unexpected HTML response. This usually means you hit the React dev server instead of the backend.\n\n` +
+                        `URL: ${parseUrl}\n\n` +
+                        `${text.slice(0, 200)}`
+                );
+            }
 
             if (!res.ok) {
                 const text = await res.text();
@@ -37,7 +48,8 @@ export const SubmitButton = () => {
         } catch (err) {
             window.alert(
                 `Could not parse pipeline.\n\n${err?.message || 'Unknown error'}\n\n` +
-                    `Tip: make sure the backend is running on http://127.0.0.1:8000 (or set REACT_APP_API_BASE_URL).\n` +
+                    `Tip: start the backend with: py -m uvicorn main:app --port 8000 --reload\n` +
+                    `If your backend runs elsewhere, set REACT_APP_API_BASE_URL.\n` +
                     `Request URL: ${parseUrl}`
             );
         } finally {
