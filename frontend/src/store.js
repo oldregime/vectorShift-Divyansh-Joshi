@@ -11,7 +11,9 @@ import {
 export const useStore = create((set, get) => ({
     nodes: [],
     edges: [],
-  nodeIDs: {},
+    nodeIDs: {},
+    selectedNodeId: null,
+    setSelectedNodeId: (id) => set({ selectedNodeId: id }),
     getNodeID: (type) => {
         const newIDs = {...get().nodeIDs};
         if (newIDs[type] === undefined) {

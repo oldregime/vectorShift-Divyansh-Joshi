@@ -1,6 +1,9 @@
 import { PipelineToolbar } from './toolbar';
 import { PipelineUI } from './ui';
 import { SubmitButton } from './submit';
+import { PropertiesPanel } from './PropertiesPanel';
+import { StatusStrip } from './StatusStrip';
+import { useStore } from './store';
 import { useEffect, useMemo, useState } from 'react';
 
 const THEME_KEY = 'vs_theme';
@@ -43,6 +46,7 @@ function App() {
     return stored === 'light' ? 'light' : 'dark';
   }, []);
   const [theme, setTheme] = useState(initialTheme);
+  const selectedNodeId = useStore((s) => s.selectedNodeId);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -82,9 +86,14 @@ function App() {
         <section className="vs-canvas">
           <PipelineUI />
         </section>
+
+        <aside className="vs-properties-panel">
+          <PropertiesPanel selectedNodeId={selectedNodeId} />
+        </aside>
       </div>
 
       <footer className="vs-footer">
+        <StatusStrip />
         <SubmitButton />
       </footer>
     </div>

@@ -40,6 +40,7 @@ const selector = (state) => ({
   onNodesChange: state.onNodesChange,
   onEdgesChange: state.onEdgesChange,
   onConnect: state.onConnect,
+  setSelectedNodeId: state.setSelectedNodeId,
 });
 
 export const PipelineUI = () => {
@@ -52,8 +53,17 @@ export const PipelineUI = () => {
       addNode,
       onNodesChange,
       onEdgesChange,
-      onConnect
+      onConnect,
+      setSelectedNodeId
     } = useStore(selector, shallow);
+
+    const onSelectionChange = useCallback(({ nodes: selectedNodes }) => {
+      if (selectedNodes.length === 1) {
+        setSelectedNodeId(selectedNodes[0].id);
+      } else if (selectedNodes.length === 0) {
+        setSelectedNodeId(null);
+      }
+    }, [setSelectedNodeId]);
 
     const getInitNodeData = (nodeID, type) => {
       let nodeData = { id: nodeID, nodeType: `${type}` };
@@ -110,6 +120,7 @@ export const PipelineUI = () => {
                 onDrop={onDrop}
                 onDragOver={onDragOver}
                 onInit={setReactFlowInstance}
+                onSelectionChange={onSelectionChange}
                 nodeTypes={nodeTypes}
                 proOptions={proOptions}
                 snapGrid={[gridSize, gridSize]}
