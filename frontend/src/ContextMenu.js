@@ -12,6 +12,12 @@ export const ContextMenu = ({
   onDelete,
   onDuplicate,
   onCopy,
+  onSelect,
+  onDisconnect,
+  onBringToFront,
+  onSendToBack,
+  onCenterView,
+  hasConnections,
 }) => {
   // Close menu when clicking outside
   useEffect(() => {
@@ -31,7 +37,7 @@ export const ContextMenu = ({
 
   const handleAction = useCallback((action) => (e) => {
     e.stopPropagation();
-    action();
+    if (action) action();
     onClose();
   }, [onClose]);
 
@@ -47,6 +53,8 @@ export const ContextMenu = ({
       </div>
       
       <div className="vs-context-menu__divider" />
+
+      <div className="vs-context-menu__group-label">Edit</div>
       
       <button className="vs-context-menu__item" onClick={handleAction(onDuplicate)}>
         <span className="vs-context-menu__icon">📋</span>
@@ -59,7 +67,45 @@ export const ContextMenu = ({
         <span>Copy</span>
         <span className="vs-context-menu__shortcut">Ctrl+C</span>
       </button>
+
+      <button className="vs-context-menu__item" onClick={handleAction(onSelect)}>
+        <span className="vs-context-menu__icon">✓</span>
+        <span>Select</span>
+      </button>
       
+      <div className="vs-context-menu__divider" />
+
+      <div className="vs-context-menu__group-label">Arrange</div>
+
+      <button className="vs-context-menu__item" onClick={handleAction(onBringToFront)}>
+        <span className="vs-context-menu__icon">⬆️</span>
+        <span>Bring to Front</span>
+      </button>
+
+      <button className="vs-context-menu__item" onClick={handleAction(onSendToBack)}>
+        <span className="vs-context-menu__icon">⬇️</span>
+        <span>Send to Back</span>
+      </button>
+
+      <button className="vs-context-menu__item" onClick={handleAction(onCenterView)}>
+        <span className="vs-context-menu__icon">🎯</span>
+        <span>Center View</span>
+      </button>
+
+      <div className="vs-context-menu__divider" />
+
+      <div className="vs-context-menu__group-label">Connections</div>
+
+      <button 
+        className="vs-context-menu__item" 
+        onClick={handleAction(onDisconnect)}
+        disabled={!hasConnections}
+      >
+        <span className="vs-context-menu__icon">🔌</span>
+        <span>Disconnect All</span>
+        {!hasConnections && <span className="vs-context-menu__hint">No edges</span>}
+      </button>
+
       <div className="vs-context-menu__divider" />
       
       <button className="vs-context-menu__item vs-context-menu__item--danger" onClick={handleAction(onDelete)}>

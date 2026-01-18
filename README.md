@@ -1,4 +1,6 @@
-# VectorShift – Frontend Technical Assessment
+# vectorShift-Divyansh-Joshi
+
+## VectorShift – Frontend Technical Assessment
 
 **Submitted by:** Divyansh Joshi  
 **Applied via:** Y Combinator

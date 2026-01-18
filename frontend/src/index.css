@@ -717,6 +717,32 @@ button:focus-visible,
   font-family: ui-monospace, monospace;
 }
 
+.vs-context-menu__group-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--vs-text-muted);
+  padding: 6px 12px 4px;
+  margin-top: 2px;
+}
+
+.vs-context-menu__item:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.vs-context-menu__item:disabled:hover {
+  background: transparent;
+}
+
+.vs-context-menu__hint {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--vs-text-muted);
+  font-style: italic;
+}
+
 /* Improved select/dropdown styling */
 .vs-select {
   appearance: none;

@@ -92,6 +92,78 @@ export const PipelineUI = () => {
       }
     }, [nodes, contextMenu?.id]);
 
+    const handleSelectNode = useCallback(() => {
+      if (contextMenu?.id) {
+        setSelectedNodeId(contextMenu.id);
+      }
+    }, [contextMenu?.id, setSelectedNodeId]);
+
+    const handleDisconnectAll = useCallback(() => {
+      if (contextMenu?.id) {
+        // Remove all edges connected to this node
+        const connectedEdges = edges.filter(
+          (e) => e.source === contextMenu.id || e.target === contextMenu.id
+        );
+        connectedEdges.forEach((edge) => {
+          onEdgesChange([{ type: 'remove', id: edge.id }]);
+        });
+      }
+    }, [contextMenu?.id, edges, onEdgesChange]);
+
+    const handleBringToFront = useCallback(() => {
+      if (contextMenu?.id) {
+        // Move node to end of array (renders on top)
+        const nodeIndex = nodes.findIndex((n) => n.id === contextMenu.id);
+        if (nodeIndex > -1) {
+          const node = nodes[nodeIndex];
+          const changes = [
+            { type: 'remove', id: node.id },
+          ];
+          onNodesChange(changes);
+          // Re-add with higher z-index
+          setTimeout(() => {
+            addNode({ ...node, zIndex: Math.max(...nodes.map((n) => n.zIndex || 0)) + 1 });
+          }, 0);
+        }
+      }
+    }, [contextMenu?.id, nodes, onNodesChange, addNode]);
+
+    const handleSendToBack = useCallback(() => {
+      if (contextMenu?.id) {
+        const nodeIndex = nodes.findIndex((n) => n.id === contextMenu.id);
+        if (nodeIndex > -1) {
+          const node = nodes[nodeIndex];
+          const changes = [
+            { type: 'remove', id: node.id },
+          ];
+          onNodesChange(changes);
+          // Re-add with lower z-index
+          setTimeout(() => {
+            addNode({ ...node, zIndex: Math.min(...nodes.map((n) => n.zIndex || 0)) - 1 });
+          }, 0);
+        }
+      }
+    }, [contextMenu?.id, nodes, onNodesChange, addNode]);
+
+    const handleCenterView = useCallback(() => {
+      if (contextMenu?.id && reactFlowInstance) {
+        const node = nodes.find((n) => n.id === contextMenu.id);
+        if (node) {
+          reactFlowInstance.setCenter(node.position.x + 100, node.position.y + 50, {
+            zoom: 1,
+            duration: 500,
+          });
+        }
+      }
+    }, [contextMenu?.id, nodes, reactFlowInstance]);
+
+    const hasConnections = useCallback(() => {
+      if (!contextMenu?.id) return false;
+      return edges.some(
+        (e) => e.source === contextMenu.id || e.target === contextMenu.id
+      );
+    }, [contextMenu?.id, edges]);
+
     const getInitNodeData = (nodeID, type) => {
       let nodeData = { id: nodeID, nodeType: `${type}` };
       return nodeData;
@@ -170,6 +242,12 @@ export const PipelineUI = () => {
                 onDelete={() => deleteNode(contextMenu.id)}
                 onDuplicate={() => duplicateNode(contextMenu.id)}
                 onCopy={handleCopyNode}
+                onSelect={handleSelectNode}
+                onDisconnect={handleDisconnectAll}
+                onBringToFront={handleBringToFront}
+                onSendToBack={handleSendToBack}
+                onCenterView={handleCenterView}
+                hasConnections={hasConnections()}
               />
             )}
         </div>
